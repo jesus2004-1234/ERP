@@ -67,6 +67,7 @@ INSTALLED_APPS = [
     'crispy_bootstrap4',
     'control_documental',
     'finanzas',
+    'compras',
     
 ]
 
