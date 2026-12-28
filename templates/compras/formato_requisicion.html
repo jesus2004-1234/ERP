@@ -108,7 +108,12 @@
 <tr><td class="azul firma-t b" colspan="4">Solicita:</td><td></td>
     <td class="azul firma-t b" colspan="4">Recibe:</td><td colspan="1"></td>
     <td class="azul firma-t b" colspan="4">Autoriza:</td></tr>
-<tr class="firma-c"><td class="lado" colspan="4"></td><td></td><td class="lado" colspan="4"></td><td></td><td class="lado" colspan="4"></td></tr>
+<tr class="firma-c">
+  <td class="lado c" colspan="4">
+    {% if firma_solicita %}<img src="{{ firma_solicita.url }}" style="max-height:20mm;max-width:90%">{% endif %}
+  </td>
+  <td></td><td class="lado" colspan="4"></td><td></td><td class="lado" colspan="4"></td>
+</tr>
 <tr><td class="firma-n lado" colspan="4">{{ firmas.solicita.nombre }}</td><td></td>
     <td class="firma-n lado" colspan="4">{{ firmas.recibe.nombre }}</td><td></td>
     <td class="firma-n lado" colspan="4">{{ firmas.autoriza.nombre }}</td></tr>

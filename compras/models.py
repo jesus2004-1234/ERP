@@ -2,6 +2,7 @@ from django.conf import settings
 from django.db import models
 from django.utils import timezone
 from django.db.models import Max
+import uuid
 
 
 class ProyectoContrato(models.Model):
@@ -46,3 +47,17 @@ class RequisicionPartida(models.Model):
     descripcion = models.CharField(max_length=300)
     cantidad = models.DecimalField(max_digits=10, decimal_places=2)
     unidad = models.CharField(max_length=30)
+
+
+def ruta_firma(instance, filename):
+    # Nombre impredecible: nadie puede adivinar la dirección de una firma
+    extension = filename.rsplit('.', 1)[-1].lower()
+    return f'compras/firmas/{uuid.uuid4().hex}.{extension}'
+
+
+class FirmaEmpleado(models.Model):
+    empleado = models.OneToOneField('ti.Empleado', on_delete=models.CASCADE, related_name='firma')
+    imagen = models.ImageField(upload_to=ruta_firma)
+
+    def __str__(self):
+        return f'Firma de {self.empleado}'

@@ -1,31 +1,35 @@
-import logging
-
-from django.contrib.auth.decorators import login_required
-from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required
 from django.db import transaction
-from django.shortcuts import redirect
-from .forms import PartidaFormSet, RequisicionForm
-from .models import Requisicion
+from django.db.models import Count, Q
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 from django.views.decorators.cache import never_cache
 
+from .forms import PartidaFormSet, RequisicionForm
+from .models import Requisicion
 
-logger = logging.getLogger(__name__)
 
 @never_cache
 @login_required
 def dashboard(request):
-    """Renderiza el dashboard de compras."""
+    """Dashboard de compras: resumen del mes en curso."""
+    hoy = timezone.localdate()
+    mes = Requisicion.objects.filter(
+        fecha_solicitud__year=hoy.year, fecha_solicitud__month=hoy.month,
+    ).aggregate(
+        total=Count('id'),
+        autorizadas=Count('id', filter=Q(estado='AUTORIZADA')),
+        pendientes=Count('id', filter=Q(estado='PENDIENTE')),
+        rechazadas=Count('id', filter=Q(estado='RECHAZADA')),
+    )
+    return render(request, 'compras/compras_dashboard.html', mes)
 
-
-
-    return render(request, 'compras/compras_dashboard.html', {})
 
 @login_required
 def requisiciones_lista(request):
     requisiciones = Requisicion.objects.select_related('solicitante', 'proyecto')
     return render(request, 'compras/lista.html', {'requisiciones': requisiciones})
-
 
 
 @login_required
@@ -56,6 +60,7 @@ def requisicion_crear(request):
 
     return render(request, 'compras/formulario.html', {'form': form, 'formset': formset})
 
+
 @login_required
 def requisicion_imprimir(request, pk):
     requisicion = get_object_or_404(Requisicion, pk=pk)
@@ -65,17 +70,14 @@ def requisicion_imprimir(request, pk):
         (n, partidas[n - 1] if n <= len(partidas) else None)
         for n in range(1, 17)
     ]
+
+    # Firma del solicitante (None si no tiene cargada)
+    firma = getattr(requisicion.solicitante, 'firma', None)
+
     return render(request, 'compras/formato_requisicion.html', {
         'requisicion': requisicion,
         'filas': filas,
-        'firmas': {},          # todavía no tenemos las firmas
+        'firmas': {},   # todavía no tenemos las firmas
         'autorizada': requisicion.estado == 'AUTORIZADA',
-        'formato': {
-            'empresa': 'Multiservicio DOSA de Ingeniería Aplicada',
-            'titulo': 'REQUISICIÓN DE COMPRA',
-            'codigo': 'FOR06-PRO-CCC-COM-01',
-            'revision': 'A000',
-            'fecha_emision': '01 DE NOVIEMBRE DEL 2025',
-            'fecha_ultima_revision': '01 DE NOVIEMBRE DEL 2025',
-        },
+        'firma_solicita': firma.imagen if firma and requisicion.estado != 'BORRADOR' else None,
     })

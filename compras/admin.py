@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import ProyectoContrato, Requisicion, RequisicionPartida
+from .models import ProyectoContrato, Requisicion, RequisicionPartida, FirmaEmpleado
 
 
 @admin.register(ProyectoContrato)
@@ -17,3 +17,7 @@ class PartidaInline(admin.TabularInline):
 class RequisicionAdmin(admin.ModelAdmin):
     list_display = ('id', 'solicitante', 'proyecto', 'fecha_solicitud', 'estado', 'folio')
     inlines = [PartidaInline]
+
+@admin.register(FirmaEmpleado)
+class FirmaEmpleadoAdmin(admin.ModelAdmin):
+    list_display = ('empleado',)
