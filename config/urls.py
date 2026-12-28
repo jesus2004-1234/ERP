@@ -13,6 +13,7 @@ urlpatterns = [
     path('dashboard/', views.dashboard, name='dashboard'),
     path('finanzas/', include('finanzas.urls')),
     path('ti/', include('ti.urls')),
+    path('compras/', include('compras.urls')),
     # Archivos subidos: siempre con login y permiso por módulo (también en desarrollo).
     re_path(r'^media/(?P<ruta>.+)$', views.media_protegida, name='media_protegida'),
 ]

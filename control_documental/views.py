@@ -11,7 +11,7 @@ BASE_TEMPLATES = {
     "CIT": "ti/base.html",
     "CPF": "finanzas/base_finanzas.html",
     "CHG": "capital_humano/base_capital_humano.html",
-    "CCC": "conexion_comercial/base_conexion_comercial.html",
+    "CCC": "compras/base_compras.html",
     "GOP": "operaciones/base_operaciones.html",
 }
 

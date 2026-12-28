@@ -1,0 +1,121 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ requisicion.folio }}</title>
+<style>
+  @page { size: A4 portrait; margin: 8mm; }
+  * { box-sizing: border-box; }
+  :root { --azul:#2A3E4D; --dorado:#DFAC3B; --gris:#C1C5C4; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-family: Arial, Helvetica, sans-serif; color:#000; margin:0; background:#e9ecef; font-size:7.5pt; }
+  .hoja { width:194mm; margin:10px auto; background:#fff; padding:0; position:relative; }
+  table { width:100%; border-collapse:collapse; table-layout:fixed; }
+  td { padding:1px 3px; vertical-align:middle; overflow-wrap:anywhere; line-height:1.15; }
+  .sp td { height:4mm; padding:0; }
+  .b { border:1px solid #000; }
+  .c { text-align:center; }
+  .r td { height:5.2mm; }
+  .azul { background:var(--azul); color:#fff; font-weight:bold; }
+  .dorado { background:var(--dorado); font-weight:bold; }
+  .gris { background:var(--gris); font-weight:bold; font-size:6.5pt; }
+  .t1 { font-size:8pt; text-align:center; height:4.6mm; }
+  .t3 { font-size:6.5pt; text-align:center; height:5.4mm; }
+  .t4 { text-align:center; height:4.6mm; }
+  .lab { font-weight:bold; font-size:7pt; border:1px solid #000; height:4.3mm; }
+  .val { font-weight:bold; font-size:6.8pt; text-align:center; border:1px solid #000; }
+  .logo { border:1px solid #000; text-align:center; padding:1px; }
+  .logo img { max-width:100%; max-height:17mm; }
+  .alta { color:#FF0000; } .media { color:#FFC000; } .baja { color:#70AD47; }
+  .pri { font-weight:bold; text-align:center; font-size:7pt; border:1px solid #000; }
+  .thead td { background:var(--azul); color:#fff; font-weight:bold; text-align:center; font-size:7.5pt; height:8mm; border:1px solid var(--azul); }
+  .franja td { background:var(--dorado); height:3.6mm; padding:0; border:1px solid var(--dorado); }
+  .caja { border:1px solid #000; vertical-align:top; height:12mm; font-size:7pt; }
+  .caja b { display:block; font-size:7.5pt; }
+  .firma-t { text-align:center; font-weight:bold; font-size:7.5pt; }
+  .firma-c td { height:13mm; }
+  .firma-n { text-align:center; font-weight:bold; font-size:7pt; vertical-align:bottom; height:5mm; }
+  .firma-p { text-align:center; font-weight:bold; font-size:7pt; height:5mm; }
+  .lado { border-left:1px solid #000; border-right:1px solid #000; }
+  .marca { position:absolute; top:40%; left:0; right:0; text-align:center; font-size:60pt; font-weight:bold;
+            color:rgba(200,0,0,.16); transform:rotate(-30deg); pointer-events:none; text-transform:uppercase; }
+  .barra { width:194mm; margin:10px auto; display:flex; gap:8px; }
+  .barra button, .barra a { padding:6px 14px; border:1px solid var(--azul); background:var(--azul); color:#fff;
+            border-radius:4px; cursor:pointer; text-decoration:none; font-size:10pt; }
+  .barra a { background:#fff; color:var(--azul); }
+  @media print { body { background:#fff; } .hoja { margin:0; width:auto; } .barra { display:none; } }
+</style>
+</head>
+<body>
+<div class="barra"><button type="button" onclick="window.print()">Imprimir</button><a href="{% url 'requisiciones_lista' %}">Volver</a></div>
+<div class="hoja">
+{% if not autorizada %}<div class="marca">{{ requisicion.get_estado_display }}</div>{% endif %}
+<table>
+<colgroup><col style="width:6.263%"><col style="width:12.456%"><col style="width:5.552%"><col style="width:4.484%"><col style="width:5.480%"><col style="width:6.406%"><col style="width:9.822%"><col style="width:6.192%"><col style="width:6.406%"><col style="width:7.829%"><col style="width:7.260%"><col style="width:11.032%"><col style="width:4.769%"><col style="width:6.050%"></colgroup>
+
+<!-- Encabezado -->
+<tr><td class="logo" colspan="2" rowspan="4"><img src="{% static 'compras/logo.jpeg' %}" alt="DOSA"></td>
+    <td class="azul t1 b" colspan="12">MULTISERVICIO DOSA DE INGENIERIA APLICADA S.A. DE C.V.</td></tr>
+<tr><td class="dorado t1 b" colspan="12">REQUISICIÓN DE COMPRA</td></tr>
+<tr><td class="azul t3 b" colspan="2">REVISIÓN</td><td class="azul t3 b" colspan="3">FECHA DE EMISIÓN ORIGINAL</td>
+    <td class="azul t3 b" colspan="3">FECHA DE ÚLTIMA REVISIÓN</td><td class="azul t3 b" colspan="2">CÓDIGO</td><td class="azul t3 b" colspan="2">PÁGINA</td></tr>
+<tr><td class="gris t4 b" colspan="2">A000</td><td class="gris t4 b" colspan="3">01 DE NOVIEMBRE DEL 2025</td>
+    <td class="gris t4 b" colspan="3">01 DE NOVIEMBRE DEL 2025</td><td class="gris t4 b" colspan="2">FOR06-PRO-CCC-COM-01</td><td class="gris t4 b" colspan="2">1 de 1</td></tr>
+
+<tr class="sp"><td colspan="14"></td></tr>
+
+<!-- Datos de la solicitud -->
+<tr><td class="lab azul" colspan="2">Nombre de quien solicita:</td>
+    <td class="val" colspan="7">{{ requisicion.solicitante|upper }}</td>
+    <td class="lab" colspan="2">Número Requisición:</td>
+    <td style="text-align:right;font-weight:bold;font-size:8pt;border:1px solid #000">REQ</td>
+    <td class="val" style="font-size:8pt">{{ requisicion.departamento }}</td>
+    <td class="val" style="font-size:8pt">{{ requisicion.consecutivo|stringformat:"03d" }}-{{ requisicion.anio|stringformat:"d"|slice:"-2:" }}</td></tr>
+<tr><td class="lab" colspan="2">Área o Departamento:</td>
+    <td class="val" colspan="7">{{ requisicion.solicitante.get_departamento_display|upper }}</td>
+    <td class="lab azul" colspan="2">Fecha de Solicitud:</td>
+    <td class="val" colspan="3" style="font-size:8pt">{{ requisicion.fecha_solicitud|date:"j/n/Y" }}</td></tr>
+<tr><td class="lab azul" colspan="2">Jefe de área solicitante:</td>
+    <td class="val" colspan="7">{{ firmas.jefe_area }}</td>
+    <td class="lab" colspan="1" style="border-right:0">Prioridad:</td>
+    <td class="pri alta">Alta</td><td class="pri media">Mediana</td><td class="pri baja" colspan="2">Baja</td></tr>
+<tr><td class="lab" colspan="2">Proyecto / Contrato</td>
+    <td class="val" colspan="7">{{ requisicion.proyecto.codigo }}</td>
+    <td></td>
+    <td class="pri">{% if requisicion.prioridad == 'ALTA' %}X{% endif %}</td><td class="pri">{% if requisicion.prioridad == 'MEDIANA' %}X{% endif %}</td><td class="pri" colspan="2">{% if requisicion.prioridad == 'BAJA' %}X{% endif %}</td></tr>
+<tr><td class="lab azul" colspan="2">Lugar de Entrega:</td>
+    <td class="val" colspan="7">{{ requisicion.lugar_entrega|default:"ALMACEN DOSA" }}</td>
+    <td colspan="5"></td></tr>
+
+<tr class="sp"><td colspan="14"></td></tr>
+
+<!-- Renglones -->
+<tr class="thead"><td>No.</td><td colspan="8">Descripción</td><td colspan="2">Número de parte</td><td>Cantidad</td><td colspan="2">Unidad de Medida</td></tr>
+<tr class="franja"><td colspan="14"></td></tr>
+{% for numero, p in filas %}
+<tr class="r"><td class="b c">{{ numero }}</td><td class="b" colspan="8">{% if p %}{{ p.descripcion }}{% endif %}</td><td class="b c" colspan="2">{% if p %}{{ p.numero_parte }}{% endif %}</td><td class="b c">{% if p %}{{ p.cantidad|floatformat:"-2" }}{% endif %}</td><td class="b c" colspan="2">{% if p %}{{ p.unidad }}{% endif %}</td></tr>
+{% endfor %}
+
+<tr class="sp"><td colspan="14"></td></tr>
+<tr><td class="caja" colspan="14"><b>Especificaciones Técnicas:</b>{{ requisicion.especificaciones_tecnicas|linebreaksbr }}</td></tr>
+<tr class="sp"><td colspan="14" style="height:2mm"></td></tr>
+<tr><td class="caja" colspan="14"><b>Observaciones:</b>{{ requisicion.observaciones|linebreaksbr }}</td></tr>
+<tr class="sp"><td colspan="14" style="height:6mm"></td></tr>
+
+<!-- Firmas -->
+<tr><td class="azul firma-t b" colspan="4">Solicita:</td><td></td>
+    <td class="azul firma-t b" colspan="4">Recibe:</td><td colspan="1"></td>
+    <td class="azul firma-t b" colspan="4">Autoriza:</td></tr>
+<tr class="firma-c"><td class="lado" colspan="4"></td><td></td><td class="lado" colspan="4"></td><td></td><td class="lado" colspan="4"></td></tr>
+<tr><td class="firma-n lado" colspan="4">{{ firmas.solicita.nombre }}</td><td></td>
+    <td class="firma-n lado" colspan="4">{{ firmas.recibe.nombre }}</td><td></td>
+    <td class="firma-n lado" colspan="4">{{ firmas.autoriza.nombre }}</td></tr>
+<tr><td class="dorado firma-p b" colspan="4">{{ firmas.solicita.puesto }}</td><td></td>
+    <td class="dorado firma-p b" colspan="4">{{ firmas.recibe.puesto }}</td><td></td>
+    <td class="dorado firma-p b" colspan="4">{{ firmas.autoriza.puesto }}</td></tr>
+</table>
+</div>
+</body>
+</html>

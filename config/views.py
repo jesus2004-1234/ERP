@@ -10,47 +10,46 @@ from django.utils._os import safe_join
 
 from .middleware import usuario_puede_acceder
 
-
 @login_required
 def dashboard(request):
 
+    # Los superusuarios pueden acceder al administrador.
+    if request.user.is_superuser:
+        return redirect('admin:index')
+
     empleado = getattr(request.user, "empleado", None)
 
-    if not empleado:
+    if empleado is None:
         messages.error(
             request,
-            "Usuario sin empleado asociado."
+            "Tu usuario no tiene un empleado asociado. "
+            "Contacta al administrador."
         )
-        return redirect("login")
-
+        return redirect('login')
 
     modulos = {
         "CIT": "ti_dashboard",
         "CPF": "finanzas_dashboard",
+        "CCC": "compras_dashboard",
     }
 
-
-    destino = modulos.get(
-        empleado.departamento
-    )
-
+    destino = modulos.get(empleado.departamento)
 
     if destino:
         return redirect(destino)
-
 
     messages.error(
         request,
         "Departamento sin módulo configurado."
     )
 
-    return redirect("login")
-
+    return redirect('login')
 
 # Qué departamentos pueden ver cada carpeta de /media/.
 MEDIA_PERMISOS = {
     "finanzas/": "/finanzas/",
     "ti/": "/ti/",
+    "compras/": "/compras/",
     "documentos/ccc/": "CCC",
     "documentos/cpf/": "CPF",
     "documentos/cit/": "CIT",
